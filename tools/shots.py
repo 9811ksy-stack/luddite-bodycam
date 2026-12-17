@@ -1,7 +1,7 @@
 import sys,json,base64,time
 from playwright.sync_api import sync_playwright
 # usage: shots.py out_prefix json_list
-pre,L=sys.argv[1],json.loads(sys.argv[2]);W='&w='+(sys.argv[3] if len(sys.argv)>3 else 'world')
+pre,L=sys.argv[1],json.loads(sys.argv[2]);W='&q=low&w='+(sys.argv[3] if len(sys.argv)>3 else 'world')
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-angle=swiftshader','--use-gl=angle','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     g=b.new_page(viewport={'width':960,'height':540});g.on('console',lambda m:print('console',m.text[:1500]) if m.type in('error','warning') and 'ReadPixels' not in m.text and 'net::' not in m.text else None)

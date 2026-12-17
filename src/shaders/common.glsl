@@ -2,6 +2,15 @@
 precision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DArray;precision highp sampler2DShadow;
 #define PI 3.14159265
 #define NL 8
+#ifdef LOW
+#define NV 3
+#define NS 4
+#define VST 10
+#else
+#define NV 8
+#define NS 8
+#define VST 22
+#endif
 layout(std140) uniform Env{
  mat4 VP;mat4 sunVP;mat4 lanVP;mat4 invVP;
  vec4 cam;      // xyz, time

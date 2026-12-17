@@ -3,7 +3,13 @@ in vec2 q;uniform sampler2D tC,tV,tB0,tB1,tB2,tB3,tB4,tE;uniform vec4 uF;// aspe
 uniform vec2 uVol;out vec4 o;
 vec3 aces(vec3 v){v=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*v;vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.4329510)+.238081;v=a/b;return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*v,0.,1.);}
 vec2 lens(vec2 u,float k){vec2 c=(u-.5)*vec2(uF.x,1.);float r2=dot(c,c);float m=.25*(uF.x*uF.x+1.);c*=(1.+k*r2+.10*r2*r2)/(1.+k*m+.10*m*m);return c/vec2(uF.x,1.)+.5;}
-vec4 vol(vec2 u){vec2 vs=1./uVol;vec2 f=u*vs-.5;ivec2 b=ivec2(floor(f+.5));float d0=min(texture(tC,u).a,60.);vec4 s=vec4(0),bv=vec4(0,0,0,1);float w=0.,best=1e9;ivec2 mx=ivec2(vs)-1;for(int y=-1;y<3;y++)for(int x=-1;x<3;x++){ivec2 i=clamp(ivec2(floor(f))+ivec2(x,y),ivec2(0),mx);float d=min(texelFetch(tC,i*2,0).a,60.);float e=abs(log2((d+.05)/(d0+.05)));vec2 r=vec2(i)-f;float k=exp(-dot(r,r)*.55-e*9.);vec4 v=texelFetch(tV,i,0);s+=v*k;w+=k;if(e<best){best=e;bv=v;}}return w>1e-4?s/w:bv;}
+vec4 vol(vec2 u){vec2 vs=1./uVol;vec2 f=u*vs-.5;ivec2 b=ivec2(floor(f+.5));float d0=min(texture(tC,u).a,60.);vec4 s=vec4(0),bv=vec4(0,0,0,1);float w=0.,best=1e9;ivec2 mx=ivec2(vs)-1;
+#ifdef LOW
+ for(int y=0;y<2;y++)for(int x=0;x<2;x++){
+#else
+ for(int y=-1;y<3;y++)for(int x=-1;x<3;x++){
+#endif
+  ivec2 i=clamp(ivec2(floor(f))+ivec2(x,y),ivec2(0),mx);float d=min(texelFetch(tC,i*2,0).a,60.);float e=abs(log2((d+.05)/(d0+.05)));vec2 r=vec2(i)-f;float k=exp(-dot(r,r)*.55-e*9.);vec4 v=texelFetch(tV,i,0);s+=v*k;w+=k;if(e<best){best=e;bv=v;}}return w>1e-4?s/w:bv;}
 vec3 get(vec2 u){vec4 v=texture(tV,u);return texture(tC,u).rgb*v.a+v.rgb;}
 void main(){vec2 u=lens(q,.26);vec2 c=q-.5;float t=cam.w;
  // drops on the housing glass
