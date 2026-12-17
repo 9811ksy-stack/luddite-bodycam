@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>러다이트 1811–1817</title>
+<meta name="claude:search" content="A Korean first-person WebGL experience of the Luddite years with two parts. In a lamplit empty workshop the visitor swings a great hammer to break stocking frames, a lace machine, bottles and a window into hundreds of pieces with close-miked ASMR sound, slow motion and rewind. The other part is a body-camera walk through England during the Luddite risings, 1811 to 1817, in Korean, with baked global illumination and HDR light. Runs on iPad, phone and computer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#ece6d8;--dim:#b3ab9b;--ember:#e8702a;--serif:"Gowun Batang",Batang,serif;--sans:"IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#060607;color:var(--ink);font:16px/1.6 var(--sans);-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}button:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:max(24px,env(safe-area-inset-top)) clamp(20px,5vw,72px) max(28px,env(safe-area-inset-bottom));background:linear-gradient(90deg,#050506ee 0%,#050506b0 42%,#05050600 78%);transition:opacity .9s;overflow:auto;touch-action:pan-y}
+#intro.off{opacity:0;pointer-events:none}#intro h1{font:700 clamp(38px,6vw,76px)/1.05 var(--serif);text-wrap:balance}
+#intro .yr{font:400 clamp(19px,2.2vw,27px)/1.3 var(--serif);color:var(--dim);margin:10px 0 22px}p,h1,h2{word-break:keep-all}#intro p{max-width:34em;text-wrap:pretty;margin-bottom:12px}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 14px}.go button{padding:10px 24px;border-radius:3px;font-weight:500}.go button:disabled{opacity:.45;cursor:default}#bSmash{background:var(--ember);color:#150802}#bWalk,#bAuto{box-shadow:inset 0 0 0 1px #ece6d899}
+#load{height:3px;width:min(34em,100%);background:#ffffff22;margin:4px 0 8px}#load i{display:block;height:100%;width:0;background:var(--ember);transition:width .25s}#lt,.keys{color:var(--dim);font-size:14px}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .8s}#hud.on{opacity:1}#hud.hide{opacity:0}
+#rec{position:absolute;right:max(22px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));text-align:right;font:500 14px/1.5 var(--mono);text-shadow:0 1px 3px #000}#rec b{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e02a1c;margin-right:7px;animation:bl 1.2s steps(2) infinite}@keyframes bl{50%{opacity:.15}}
+#cap{position:absolute;left:clamp(18px,4vw,56px);bottom:calc(88px + env(safe-area-inset-bottom));max-width:min(31em,calc(100vw - 40px));text-shadow:0 1px 6px #000,0 0 22px #000;opacity:0;transform:translateY(8px);transition:opacity .9s,transform .9s}#cap.on{opacity:1;transform:none}
+#cap small{font-size:14px;color:var(--ink)}#cap h2{font:700 clamp(25px,3vw,38px)/1.2 var(--serif);margin:2px 0 8px}#cap p{font-size:16px}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:10px clamp(12px,3vw,40px) max(12px,env(safe-area-inset-bottom));display:flex;gap:4px 14px;align-items:center;background:linear-gradient(#0000,#000b);pointer-events:auto}
+#bar nav{display:flex;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#bar nav button{flex:1 0 72px;font-size:14px;color:var(--dim);border-top:2px solid #ffffff2e;white-space:nowrap;font-variant-numeric:tabular-nums}#bar nav button[aria-current=true]{color:var(--ink);border-color:var(--ember)}
+#bar .t{font-size:14px;padding:0 8px;white-space:nowrap;color:var(--ink)}#bar select{font:14px var(--sans);min-height:36px;color:var(--ink);background:#0008;border:1px solid #ffffff3a;border-radius:3px;padding:0 6px}
+#joy{position:absolute;left:26px;bottom:120px;width:112px;height:112px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff40;display:none;pointer-events:auto}#joy i{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:#ffffff38}
+#hud .s{display:none}#hud.smash .s{display:block}#hud.smash .w,#hud.smash nav{display:none!important}#hud.smash #bar{justify-content:center;flex-wrap:wrap}#tW[aria-pressed=true]{color:var(--ember)}#intro.wait .go,#intro.wait .keys{visibility:hidden}
+#x{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#ece6d8b0;box-shadow:0 0 4px #000;pointer-events:none;display:none}.km{display:none}@media(pointer:fine){#hud.smash~#x{display:block}.kt{display:none}.km{display:inline}}
+#msg{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#060607;z-index:5}#msg[hidden]{display:none}#msg button{background:var(--ember);color:#150802;padding:8px 22px;border-radius:3px}
+@media(pointer:coarse){#hud.walk #joy,#hud.smash #joy{display:block}#hud.walk #cap,#hud.smash #cap{bottom:250px}}@media(max-width:900px){#bar{flex-wrap:wrap}#bar nav{flex-basis:100%}#cap{bottom:148px}#intro{background:linear-gradient(0deg,#050506f2 30%,#05050680 75%,#05050620)}}
+@media(prefers-reduced-motion:reduce){#rec b{animation:none}#cap,#intro,#hud{transition:none}}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="1811년부터 1817년까지 영국의 러다이트 봉기를 걷는 1인칭 장면"></canvas>
+<div id="hud"><div id="rec"><span><b></b>REC</span><br><span id="tc"></span><br><span id="pl"></span></div>
+<div id="cap" aria-live="polite"><small id="cp"></small><h2 id="ct"></h2><p id="cx"></p></div><div id="joy"><i></i></div>
+<div id="bar"><nav id="nav" aria-label="시기 이동"></nav><button class="t" id="tA">직접 걷기</button><button class="t s" id="tT">손끝으로</button><button class="t s" id="tR">되감기</button><button class="t s" id="tW" aria-pressed="true">슬로 모션</button><button class="t w" id="tS">망치 들기</button><button class="t w" id="tL">등불</button><button class="t" id="tM">소리 끄기</button><select id="tQ" aria-label="해상도"><option value="auto">자동 해상도</option><option value="720">720p</option><option value="1080">1080p</option><option value="1440">1440p</option><option value="2160">4K</option></select></div></div>
+<div id="x"></div><div id="msg" role="alert" hidden><p>기기의 그래픽 메모리가 부족해 장면이 멈췄습니다.</p><button id="rel">다시 열기</button></div><div id="intro"><h1>기계를 부순 밤들</h1><div class="yr">영국 러다이트, 1811–1817</div>
+<p>등불 하나 켜진 빈 공방에서 편직기와 유리병을 직접 부순다. 나무가 갈라지고 바늘이 쏟아지는 소리가 귀 가까이에서 들린다.</p><p>밖으로 나가면 가슴에 카메라를 단 기록자가 한 길을 걷는다. 길은 노팅엄의 편직 공방에서 시작해 펜트리치의 빗속에서 끝나고, 쉰 걸음쯤마다 시간이 건너뛴다.</p><div class="go"><button id="bSmash" disabled>망치 들기</button><button id="bWalk" disabled>시대 걷기</button><button id="bAuto" disabled>기록 재생</button></div><div id="load"><i></i></div><div id="lt">불러오는 중</div>
+<div class="keys"><span class="kt">화면을 길게 눌렀다 떼면 내려치고, 끌면 둘러봅니다. 왼쪽 아래 원으로 걷습니다.</span><span class="km">W A S D 이동, 누르고 떼면 내려치기, Q 손끝, R 되감기, M 소리, H 화면 표시 숨기기</span></div></div>
+<script type="module" src="/src/main.js"></script></body></html>

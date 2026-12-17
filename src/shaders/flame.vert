@@ -1,0 +1,2 @@
+layout(location=0)in vec3 fP;layout(location=1)in vec2 fS;uniform mat4 uVP;out vec2 q;flat out float sd;flat out float kd;flat out float di;
+void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1);q=vec2(c.x*2.-1.,c.y);sd=fract(fP.x*7.13+fP.z*3.7);kd=fS.y;vec3 f=fP-cam.xyz;di=length(f);f.y=0.;f=normalize(f);vec3 r=vec3(-f.z,0,f.x);float w=fS.y>1.5?fS.x*.45:fS.y>.5?fS.x*.62:fS.x*.42;float H=fS.y>1.5?fS.x*1.6:fS.x*1.25;vec3 p=fP+r*q.x*w+vec3(0,1,0)*(c.y*H-H*.06);gl_Position=uVP*vec4(p,1);}

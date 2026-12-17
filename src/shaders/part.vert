@@ -1,0 +1,9 @@
+// rain streaks, snow, ash and embers share one wrapping volume round the camera
+uniform mat4 uVP;uniform int uK;uniform vec4 uEm;out vec2 q;out float al;out vec3 c_;
+void main(){float id=float(gl_InstanceID);vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1);q=c*2.-1.;vec3 r=vec3(h11(id+.5),h11(id+91.7),h11(id*1.3+7.1));float t=cam.w;vec3 p,U;float w,h;al=1.;
+ if(uK==0){vec3 S=vec3(14,9,14);p=r*S+vec3(-1.1,-8.8,.4)*t*(.9+.25*r.x);p=mod(p-cam.xyz+S*.5,S)-S*.5+cam.xyz;U=normalize(vec3(-.125,-1,.045));w=.0022;h=.26;float z=-15.8-.6;if(p.z>z)al=0.;if(p.y<0.)al=0.;al*=misc.x*.5;c_=mix(skyHor.rgb,skyZen.rgb,.5)*1.2;}
+ else if(uK==1){vec3 S=vec3(11,6,11);p=r*S+vec3(.25,-.75,.12)*t*(.7+.6*r.y)+.3*vec3(sin(t*.8+id),0,cos(t*.7+id*1.7));p=mod(p-cam.xyz+S*.5,S)-S*.5+cam.xyz;U=vec3(0,1,0);w=h=.0065+.006*r.z;if(p.y<0.||p.z>-104.5||p.z<-137.)al=0.;al*=misc.y*.9;c_=mix(skyHor.rgb,skyZen.rgb,.3)*1.1;}
+ else if(uK==3){vec3 S=vec3(6.,2.9,9.);p=r*S+vec3(.02,-.012,.015)*t+.22*vec3(sin(t*.21+id),sin(t*.17+id*2.3)*.6,cos(t*.19+id*1.7));p=mod(p,S)+vec3(-3.,.05,-8.);U=vec3(0,1,0);w=h=.0016+.0022*r.z;al=.75;c_=vec3(0);}
+ else{float a=fract(r.x+t*(.16+.12*r.y));float s=uEm.w;p=uEm.xyz+vec3((r.y-.5)*s+sin(a*9.+id)*.35*a+a*a*1.3*s,a*s*3.4,(r.z-.5)*s+cos(a*7.+id*2.)*.35*a);U=normalize(vec3(sin(a*9.+id)*.5,1,cos(a*8.+id)*.5));w=.006;h=.016;al=(1.-a)*step(.02,a);c_=vec3(1.,.34,.05)*18.*(1.-a*.7)*(.5+.5*sin(t*13.+id*5.));}
+ vec3 f=normalize(p-cam.xyz);vec3 R=normalize(cross(f,U));if(uK==1||uK==3){U=cross(R,f);}for(int i=0;i<NL;i++){if(uK==2||LC[i].w<-.5)continue;vec3 l=LP[i].xyz-p;c_+=LC[i].rgb*.05/(dot(l,l)+.3);}if(lan.w>0.&&uK!=2){vec3 l=lan.xyz-p;c_+=vec3(1.,.56,.22)*lan.w*(uK==3?.11:.05)/(dot(l,l)+.3);}
+ if(uK==0){float m=length(p-cam.xyz)*res.w*1.1;float w2=max(w,m);al*=w/w2*1.6;w=w2;}p+=R*q.x*w+U*q.y*h;gl_Position=uVP*vec4(p,1);if(al<=0.)gl_Position=vec4(2,2,2,1);}

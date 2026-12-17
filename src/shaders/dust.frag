@@ -1,0 +1,1 @@
+in vec2 q;in vec4 c_;in float sd;out vec4 o;void main(){float r=length(q);if(r>1.)discard;float n=n2(q*2.3+sd)*.6+n2(q*5.+sd*2.)*.4;o=vec4(enc(c_.rgb),c_.a*smoothstep(1.,.1,r)*smoothstep(.2,.75,n+.25*(1.-r)));}

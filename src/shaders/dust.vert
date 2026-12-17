@@ -1,0 +1,3 @@
+// puffs raised by a blow: wood dust, rust, plaster
+layout(location=0)in vec4 fP;layout(location=1)in vec4 fC;uniform mat4 uVP;out vec2 q;out vec4 c_;out float sd;
+void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c;sd=fC.w*17.+fP.x*3.;vec3 f=normalize(fP.xyz-cam.xyz);vec3 R=normalize(cross(f,vec3(0,1,0))),U=cross(R,f);vec3 l=lan.xyz-fP.xyz;float s=max(fP.w,.0001);vec3 L=vec3(1.,.56,.22)*lan.w*.075/(dot(l,l)+.35)+mix(skyHor.rgb,skyZen.rgb,.4)*.3;for(int i=0;i<NL;i++){if(LC[i].w<-.5)continue;vec3 k=LP[i].xyz-fP.xyz;L+=LC[i].rgb*.05/(dot(k,k)+.5);}c_=vec4(fC.rgb*L,fC.w*smoothstep(.15,.9,length(fP.xyz-cam.xyz)));gl_Position=uVP*vec4(fP.xyz+(R*c.x+U*c.y)*s,1);}

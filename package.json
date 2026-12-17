@@ -1,0 +1,1 @@
+{"name":"luddite-bodycam","private":true,"version":"1.0.0","type":"module","scripts":{"assets":"node tools/textures.mjs && node tools/world.mjs","dev":"vite","build":"vite build","preview":"vite preview"},"devDependencies":{"sharp":"^0.35.6","vite":"^8.4.4"},"dependencies":{"fflate":"^0.8.4"}}
