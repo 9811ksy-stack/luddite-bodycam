@@ -39,7 +39,6 @@ float lum(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
 vec3 enc(vec3 c){return sunDir.w>.5?c:c/(1.+lum(c)*lanDir.w);}
 #ifdef NIGHT
 // the works is a box; lamps inside must not shine on walls outside, and the other way round
-const vec4 BX[NB]=BOXES;
-float ins(vec3 p){if(p.y<3.7)for(int i=0;i<NB;i++){vec4 b=BX[i];if(p.x>b.x&&p.x<b.y&&p.z>b.z&&p.z<b.w)return float(i+1);}return 0.;}
+float ins(vec3 p){return INBOX(p);}
 #endif
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
