@@ -22,12 +22,12 @@ class Man{constructor(p,yaw){this.p=p.slice();this.yaw=yaw;this.sp=0;this.ph=0;t
 // suspicion grows, ear: hearing range, run: chase speed fresh and winded, wind: time the truncheon hangs before it falls,
 // grace: quiet seconds after a search, spots: hiding places searched, cry: the owner's shout starts a chase at once
 export const LEVEL={
- easy:{name:'쉬움',far:6,cfar:8,eye:.38,ear:.45,run:[2.15,1.7],wind:1.0,hurt:10,grace:16,spots:1,round:[85,30],cry:false,give:.7,grab:2.4,need:.34,dmg:1.5,heal:6,breath:.55},
- normal:{name:'보통',far:7.8,cfar:10,eye:.6,ear:.65,run:[2.45,1.95],wind:.8,hurt:15,grace:9,spots:1,round:[68,24],cry:false,give:.9,grab:3.6,need:.37,dmg:1.4,heal:3,breath:.75},
- hard:{name:'어려움',far:9.5,cfar:12,eye:.82,ear:.95,run:[2.7,2.15],wind:.62,hurt:20,grace:4,spots:2,round:[56,18],cry:true,give:1.1,grab:5.2,need:.42,dmg:1.15,heal:0,breath:.9},
- hell:{name:'헬 모드',far:11,cfar:13.5,eye:1,ear:1.2,run:[2.85,2.3],wind:.5,hurt:25,grace:0,spots:2,round:[40,14],cry:true,give:1.2,grab:6.5,need:.46,dmg:1,heal:0,breath:1}};
+ easy:{name:'쉬움',far:6,cfar:8,eye:.38,ear:.5,run:[2.15,1.7],wind:1.0,hurt:10,grace:16,spots:1,round:[85,30],cry:false,give:.7,grab:2.4,need:.34,dmg:1.5,heal:6,breath:.55},
+ normal:{name:'보통',far:7.8,cfar:10,eye:.6,ear:.8,run:[2.45,1.95],wind:.8,hurt:15,grace:9,spots:1,round:[68,24],cry:false,give:.9,grab:3.6,need:.37,dmg:1.4,heal:3,breath:.75},
+ hard:{name:'어려움',far:9.5,cfar:12,eye:.82,ear:1.15,run:[2.7,2.15],wind:.62,hurt:20,grace:4,spots:2,round:[56,18],cry:true,give:1.1,grab:5.2,need:.42,dmg:1.15,heal:0,breath:.9},
+ hell:{name:'헬 모드',far:11,cfar:13.5,eye:1,ear:1.5,run:[2.85,2.3],wind:.5,hurt:25,grace:0,spots:2,round:[40,14],cry:true,give:1.2,grab:6.5,need:.46,dmg:1,heal:0,breath:1}};
 export class Guards{
- constructor(nav,G,L=LEVEL.hell){this.L=L;this.quiet=L.grace*.5;this.nav=nav;this.G=G;this.c=new Man([1.5,-35],0);this.o=new Man([4,-17.6],0);this.o.i=8;this.cR=[[3.4,-22.2,3.5],[-3,-25,0],[-14.5,-26,1.5],[-13.8,-38.2,1.5],[4,-39.5,2],[-3.5,-31,0],[-14.6,-17,1.2],[-8.4,-11.5,2.2],[1.6,-14,3],[11.5,-18.5,0],[13.6,-8.5,2],[8.2,-4.5,2],[13.2,-26.6,1.5]];this.oR=[[9.4,-10,2],[6.8,-13.5,0],[1.6,-13.4,2.5],[1.6,-10.9,2],[-1.1,-7.4,3.2],[-4.1,-5.1,0],[-7.4,-5.2,2.2],[-7.2,-14,0],[4,-17.6,2.5],[13.4,-17,1.5],[14,-6.5,1.5]];this.lost=9;this.last=[0,0];this.rounds=L.round[0]*.72;this.alarm=0;this.shoutT=0;this.atk=0;}
+ constructor(nav,G,L=LEVEL.hell){this.L=L;this.quiet=L.grace*.5;this.nav=nav;this.G=G;this.c=new Man([1.5,-35],0);this.o=new Man([4,-17.6],0);this.o.i=4;this.cR=[[3.4,-22.2,3],[-2.5,-32.2,0],[-14.6,-32.5,1.5],[-15,-47,1.5],[0,-48,1.5],[7.2,-42,0],[7.2,-28.2,2],[20.4,-26.6,1.5],[23.4,-13,1.5],[11.6,-12.4,2],[9,-4.5,2],[1.6,-14,2.5],[-8.4,-11.5,2],[-12.6,-9.6,1],[-12.8,-20.5,0]];this.tour=G.shops.map((_,i)=>i).sort(()=>Math.random()-.5);this.oR=[[9.4,-10,2],[11.7,-6.4,0],[14.2,-6.4,2.5],[18.3,-9.6,0],[18.3,-12.4,1.5],[12.8,-22,1.5],[12.8,-28.4,0],[12.8,-31.6,2.5],[11.2,-36.2,0],[7.6,-36.2,1.5],[-5.7,-34.5,0],[-5.7,-37.4,2.5],[-11,-41.7,0],[-13.8,-41.7,1.5],[-14.4,-26,0],[-13.4,-17.6,0],[-16.2,-17.6,2.5],[-17.3,-15.8,0],[-17.3,-12.8,1],[-7.4,-5.3,1.5],[-3.6,-5.1,2.5],[1.6,-10.9,0],[1.6,-13.7,1.5]];this.lost=9;this.last=[0,0];this.rounds=L.round[0]*.72;this.alarm=0;this.shoutT=0;this.atk=0;}
  to(m,p){m.way=this.nav.path(m.p,p);}
  say(m,t,k='shout'){this.G.say(m,t,k);}
  hear(p,R,inside){for(const m of[this.c,this.o]){const i=this.G.inside(m.p),r=R*this.L.ear*(this.quiet>0?.7:1)*(i==inside?1:.72),d=D(m.p,p);if(d<r){const a=(1-d/r)*.75+.16;m.sus=Math.min(.97,m.sus+a);m.nz=p.slice();if(m.st=='patrol'||m.st=='return'){if(m.sus>.5){m.st='check';m.t=0;this.to(m,p);this.G.event('check',m);}}else if(m.st=='check'||m.st=='search')this.to(m,p),m.st='check',m.t=0;}}}
@@ -39,7 +39,8 @@ export class Guards{
   const v=this.see(c,c.st=='chase'?L.cfar:L.far),d=D(c.p,P.p);c.rp-=dt;
   if(c.st!='chase'&&c.st!='notice'){if(v>0)c.sus+=dt*(v*1.55+.12)*ey;else if(P.hide&&d<2.6)c.sus=Math.min(.93,c.sus+dt*.05);else if(c.st!='check')c.sus-=dt*(c.st=='search'?.02:.09);c.sus=cl(c.sus,c.st=='search'?.3:0,1);if(c.sus>=1&&v>0)this.notice(c);}
   let st=false,sp=0;
-  if(c.st=='patrol'){this.rounds-=dt;if(this.rounds<0){this.rounds=L.round[0]+Math.random()*L.round[1];c.st='round';c.q=[[1.6,-10.9],[0,-8.4],[-1.6,-3.2],[-4.2,-5.1],[-7.4,-5.4]];c.way=[];G.event('round',c);}else st=this.route(c,this.cR,1.35,dt);}
+  if(c.st=='patrol'){this.rounds-=dt;if(this.rounds<0){this.rounds=L.round[0]+Math.random()*L.round[1];c.st='round';{// look through one workshop after another, in by one door and out by the other
+   const s=this.tour.shift();this.tour.push(s);const[a,b]=G.shops[s].doors.slice().sort((p,q)=>D(p[0],c.p)-D(q[0],c.p));c.q=[a[0],a[1],[(a[1][0]+b[1][0])/2,(a[1][1]+b[1][1])/2],b[1],b[0]];c.shop=s;}c.way=[];G.event('round',c);}else st=this.route(c,this.cR,1.35,dt);}
   else if(c.st=='round'){if(!c.way.length){if(!c.q.length){c.st='patrol';c.t=0;}else this.to(c,c.q.shift());}st=c.walk(1.3,dt);}
   else if(c.st=='notice'){c.t-=dt;c.face(P.p,dt,8);c.walk(0,dt);if(c.t<0){c.st='chase';this.run=0;this.atk=0;this.lost=0;c.rp=0;}}
   else if(c.st=='chase'){c.sus=1;this.run=(this.run||0)+dt;if(v>0){this.lost=0;this.last=P.p.slice();}else this.lost+=dt;if(this.lost<L.give*.67&&!P.hide)this.last=P.p.slice();const tgt=P.hide&&P.seen?P.hide.out:this.last;
@@ -60,5 +61,5 @@ export class Guards{
  }
  free(p){const n=this.nav;return!n.g[Math.floor((p[1]-n.z0)/n.c)*n.w+Math.floor((p[0]-n.x0)/n.c)];}
  // places to poke a lantern into: near where the trail went cold, in order of distance
- plan(m,p){const H=this.G.hide.map(h=>[D(h.out,p),h.out]).filter(q=>q[0]<13).sort((a,b)=>a[0]-b[0]).slice(0,3).map(q=>q[1]);while(H.length>this.L.spots)H.splice(Math.random()*H.length|0,1);m.q=H.length?H:[[1.6,-13.6],[-7.2,-5.2]];m.t=1.1;m.look=0;}
+ plan(m,p){const G=this.G,H=this.G.hide.map(h=>[D(h.out,p),h.out]).filter(q=>q[0]<13).sort((a,b)=>a[0]-b[0]).slice(0,3).map(q=>q[1]);while(H.length>this.L.spots)H.splice(Math.random()*H.length|0,1);m.q=H.length?H:[G.shops.flatMap(s=>s.doors.map(d=>d[0])).sort((a,b)=>D(a,p)-D(b,p))[0]];m.t=1.1;m.look=0;}
 }

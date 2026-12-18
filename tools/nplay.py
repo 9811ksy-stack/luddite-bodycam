@@ -23,10 +23,10 @@ with sync_playwright() as p:
     if e:print(e);sys.exit(1)
     for mode in sys.argv[1].split(','):
         mode,_,lev=mode.partition(':');g.evaluate(AI,[mode,lev or 'hell']);t=time.time()
-        for i in range(60):
+        for i in range(150):
             g.evaluate('window.__sim(600)')
             r=g.evaluate('({over:__g.over,t:__g.time,done:__g.done,hp:__g.hp,c:__g.caught,st:__g.stat})')
             if r['over'] or time.time()-t>150:break
-        L=g.evaluate('__g.log');print('==',lev,mode,{0:'unfinished',1:'WIN',2:'LOSE'}[r['over']],r,'real',round(time.time()-t),'s');print(' '.join('|'.join(map(str,x)) for x in L[:70]) if len(sys.argv)>2 else '')
+        L=g.evaluate('__g.log');print('==',lev,mode,{0:'unfinished',1:'WIN',2:'LOSE'}[r['over']],r,g.evaluate('__g.shops.map((s,i)=>__g.mach.filter(m=>m.shop==i&&m.gone).length+"/"+__g.mach.filter(m=>m.shop==i).length).join(" ")'),'real',round(time.time()-t),'s');print(' '.join('|'.join(map(str,x)) for x in L[:70]) if len(sys.argv)>2 else '')
     print(g.evaluate('[document.getElementById("et").textContent,document.getElementById("end").className,document.getElementById("r2").textContent]'))
     b.close()

@@ -44,7 +44,7 @@
 
 주소: https://9811ksy-stack.github.io/luddite-bodycam/night.html
 
-밤의 편직 공장에 숨어들어 기계 다섯 대를 부수는 게임입니다. 공장주가 감시하며 돌고, 망치 소리를 들은 순사가 옵니다. 화면 위의 눈이 크게 떠지면 들킨 것입니다.
+밤의 공장 마당에 숨어들어 건물 다섯 채(편직, 레이스, 방적, 전단, 직조)에 흩어진 기계 열 대를 부수는 게임입니다. 건물 위치는 `src/boxes.js`, 기계 모형은 `tools/machines.mjs`에 있습니다. 공장주가 감시하며 돌고, 망치 소리를 들은 순사가 옵니다. 화면 위의 눈이 크게 떠지면 들킨 것입니다.
 
 - 페이지 `night.html`, 게임 `src/night.js`, 순사와 공장주 `src/guards.js`, 소리 `src/nightsnd.js`
 - 무대 다시 굽기: `node tools/night.mjs`

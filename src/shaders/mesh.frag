@@ -38,7 +38,7 @@ void main(){if(sunDir.w>.5&&vP.y<-.01&&vP.z>-207.)discard;
  if(vP.z>-15.3&&abs(vP.x)>3.45)outd=1.;
 #ifdef NIGHT
  if(L==12&&dot(Ng,V)<0.)Ng=-Ng;
- float inH=ins(vP+Ng*.06);outd=1.-inH;
+ float inH=ins(vP+Ng*.06);outd=1.-min(inH,1.);
 #endif
  float snowZ=smoothstep(-103.5,-105.,vP.z)*smoothstep(-139.,-137.5,vP.z);
  float wet=outd*(1.-snowZ)*(vP.z>-57.?1.:vP.z>-104.?.72:.9);
@@ -100,7 +100,7 @@ void main(){if(sunDir.w>.5&&vP.y<-.01&&vP.z>-207.)discard;
  vec3 dif=vec3(0),spc=vec3(0);float wn=0.,wg=0.,ws=0.;vec3 F=fre(f0,nv);
  for(int i=0;i<(sunDir.w>.5?min(3,NL):NL);i++){vec3 l=LP[i].xyz-vP;if(LC[i].w<-.5)break;float d2=dot(l,l);if(LC[i].w<-.5||d2>1600.)continue;
 #ifdef NIGHT
-  if(ins(LP[i].xyz)!=inH)continue;
+  if(LP[i].w!=inH)continue;
 #endif
  l*=inversesqrt(d2);float at=1./(d2+.06);vec3 c=LC[i].rgb*at;float w=c.r;float gl=max(dot(Ng,l),0.),ng=max(dot(N,l),0.);wn+=w*ng;wg+=w*gl;ws+=w;
 #ifdef INST
