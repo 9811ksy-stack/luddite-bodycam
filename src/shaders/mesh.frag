@@ -37,6 +37,7 @@ void main(){if(sunDir.w>.5&&vP.y<-.01&&vP.z>-207.)discard;
  float outd=1.;if(vP.z>-15.3||(vP.z<-88.&&vP.z>-104.)||(vP.z<-138.5&&vP.z>-168.4))outd=0.;
  if(vP.z>-15.3&&abs(vP.x)>3.45)outd=1.;
 #ifdef NIGHT
+ if(L==12&&dot(Ng,V)<0.)Ng=-Ng;
  float inH=ins(vP+Ng*.06);outd=1.-inH;
 #endif
  float snowZ=smoothstep(-103.5,-105.,vP.z)*smoothstep(-139.,-137.5,vP.z);
@@ -87,7 +88,7 @@ void main(){if(sunDir.w>.5&&vP.y<-.01&&vP.z>-207.)discard;
 #else
  e0=vG0;e1=vG1;e2=vG2;float ao=cav;
 #ifdef NIGHT
- if(ground&&abs(vP.x)<13.4)
+ if(ground&&abs(vP.x)<20.4)
 #else
  if(ground&&abs(vP.x)<11.9)
 #endif

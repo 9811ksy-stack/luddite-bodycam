@@ -15,8 +15,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 .card h1{font:700 clamp(38px,6vw,74px)/1.08 var(--serif);text-wrap:balance}
 blockquote{font:400 clamp(19px,2.1vw,26px)/1.6 var(--serif);max-width:27em;margin:0 0 26px}
 .card p{max-width:34em;margin-top:12px}.go{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 12px}.go button{padding:10px 26px;border-radius:3px;font-weight:500;background:var(--ember);color:#150802}.go button.two{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px #ece6d899}.go button:disabled{opacity:.45;cursor:default}
+#lv{display:flex;flex-wrap:wrap;gap:0;margin-top:22px;width:max-content;max-width:100%;box-shadow:inset 0 0 0 1px #ece6d866;border-radius:3px}#lv button{padding:8px 20px;color:var(--dim)}#lv button[aria-checked=true]{background:var(--ink);color:#0b0a09;font-weight:500;border-radius:3px}#ld{margin-top:8px;font-size:15px;min-height:1.6em}
 #load{height:3px;width:min(34em,100%);background:#ffffff22;margin:4px 0 8px}#load i{display:block;height:100%;width:0;background:var(--ember);transition:width .25s}#lt,.keys{color:var(--dim);font-size:14px}
-#end dl{display:flex;gap:34px;margin-top:20px}#end dt{font-size:14px;color:var(--dim)}#end dd{margin:0;font:700 28px/1.2 var(--serif);font-variant-numeric:tabular-nums}
+#end dl{display:flex;flex-wrap:wrap;gap:14px 34px;margin-top:20px}#end dt{font-size:14px;color:var(--dim)}#end dd{margin:0;font:700 28px/1.2 var(--serif);font-variant-numeric:tabular-nums}
 #hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;text-shadow:0 1px 4px #000,0 0 14px #000}#hud.on{opacity:1}
 #eye{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));width:clamp(112px,13vw,168px);transform:translate(-50%,-8px) scale(.94);opacity:0;transition:opacity .35s,transform .35s;text-align:center;font-size:14px;line-height:1.3}#eye.on{opacity:1;transform:translate(-50%,0)}#eye.wide{transform:translate(-50%,4px) scale(1.22)}#eye svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 0 10px #0009)}
 #eye.wide svg{animation:jolt .32s}@keyframes jolt{0%{transform:scale(.8)}45%{transform:scale(1.16) rotate(-2deg)}100%{transform:none}}
@@ -43,7 +44,7 @@ blockquote{font:400 clamp(19px,2.1vw,26px)/1.6 var(--serif);max-width:27em;margi
 <div id="msg" role="alert" hidden><p>기기의 그래픽 메모리가 부족해 장면이 멈췄습니다.</p><button id="rel">다시 열기</button></div>
 <section class="card" id="intro"><blockquote>“공장이 가동되지 않는 밤이 되면 몰래 망치로 기계를 고장내거나 공장을 불태웠고 이것이 러다이트 운동으로 이어졌다.”</blockquote><h1>가동되지 않는 밤</h1>
 <p>공장 안의 기계 다섯 대를 모두 부수면 성공입니다. 공장주가 감시하며 돌고, 망치 소리가 크면 순사가 옵니다. 화면 위의 눈이 크게 떠지면 들킨 것입니다. 몽둥이를 피해 마당으로 달아나 숨었다가 다시 돌아오세요.</p>
-<div class="go"><button id="go" disabled>숨어들기</button></div><div id="load"><i></i></div><div id="lt">불러오는 중</div>
+<div id="lv" role="radiogroup" aria-label="난이도"></div><div id="ld" aria-live="polite"></div><div class="go"><button id="go" disabled>숨어들기</button></div><div id="load"><i></i></div><div id="lt">불러오는 중</div>
 <div class="keys"><span class="kt">왼쪽 원으로 걷고 화면을 끌어 둘러봅니다. 기계를 길게 눌렀다 떼면 내려칩니다.</span><span class="km">W A S D 이동, Shift 달리기, 누르고 떼면 내려치기, E 숨기, M 소리</span></div></section>
-<section class="card off" id="end"><h1 id="et"></h1><p id="ex"></p><dl><div><dt>부순 기계</dt><dd id="r1"></dd></div><div><dt>걸린 시간</dt><dd id="r2"></dd></div><div><dt>들킨 횟수</dt><dd id="r3"></dd></div></dl><div class="go"><button id="again">다시 하기</button></div></section>
+<section class="card off" id="end"><h1 id="et"></h1><p id="ex"></p><dl><div><dt>부순 기계</dt><dd id="r1"></dd></div><div><dt>걸린 시간</dt><dd id="r2"></dd></div><div><dt>들킨 횟수</dt><dd id="r3"></dd></div><div><dt>난이도</dt><dd id="r4"></dd></div></dl><div class="go"><button id="again">다시 하기</button><button class="two" id="menu">난이도 바꾸기</button></div></section>
 <script type="module" src="/src/night.js"></script></body></html>

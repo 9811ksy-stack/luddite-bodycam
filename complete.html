@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>러다이트: 기계를 부순 밤들</title>
+<meta name="claude:search" content="The complete Korean edition of a first-person WebGL game about the English Luddites. One menu leads to a body-camera walk through 1811 to 1817, a recorded playback of that walk, an ASMR hammer workshop where machines break into hundreds of pieces, and a stealth game with four difficulty levels, a patrolling constable and factory owner, and seventeen hiding places. Runs on iPad, phone and computer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style id="ms">
+:root{color-scheme:dark}
+#menu_{position:fixed;inset:0;z-index:20;background:#08090b;color:#ece6d8;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:auto;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#menu_ *{box-sizing:border-box;margin:0;word-break:keep-all}
+#menu_ header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;padding:max(26px,env(safe-area-inset-top)) clamp(20px,4vw,56px) 22px}
+#menu_ h1{font:700 clamp(32px,4.6vw,60px)/1.1 "Gowun Batang",Batang,serif}#menu_ header p{color:#b9b2a3;font:400 clamp(17px,1.7vw,22px)/1.4 "Gowun Batang",Batang,serif}
+#menu_ main{display:grid;grid-template-columns:1.1fr .8fr 1.1fr 1.7fr;gap:3px;min-height:320px}
+#menu_ button{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;padding:24px clamp(16px,1.8vw,28px) max(26px,env(safe-area-inset-bottom));border:0;text-align:left;color:inherit;font:inherit;cursor:pointer;overflow:hidden;background:#111}
+#menu_ button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(1.05);transition:filter .35s,transform 1.2s cubic-bezier(.2,.7,.2,1)}#menu_ button::after{content:"";position:absolute;inset:52% 0 0;background:linear-gradient(#0000,#040506e0 55%)}
+#menu_ button>span{position:relative;z-index:1}#menu_ .n{font:700 clamp(23px,2.3vw,34px)/1.25 "Gowun Batang",Batang,serif}#menu_ .d{max-width:27em;font-size:15px;color:#d8d1c2;margin-top:4px}
+#menu_ button:focus-visible{outline:3px solid #e8702a;outline-offset:-3px}@media(hover:hover){#menu_ button:hover img{filter:brightness(1.3);transform:scale(1.035)}}
+#back_{position:fixed;z-index:3;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:44px;padding:0 16px;border:0;background:none;color:#b9b2a3;font:14px "IBM Plex Sans KR",sans-serif;cursor:pointer;text-shadow:0 1px 4px #000}#back_:focus-visible{outline:2px solid #e8702a}
+@media(max-width:820px){#menu_ main{grid-template-columns:1fr;grid-auto-rows:minmax(150px,1fr)}#menu_ main button:last-child{order:-1;min-height:210px}}
+@media(prefers-reduced-motion:reduce){#menu_ button img{transition:none}}
+</style></head><body>
+<div id="menu_"><header><h1>기계를 부순 밤들</h1><p>영국 러다이트, 1811–1817</p></header>
+<main><button data-go="bWalk"><img src="/menu/walk.webp" alt=""><span class="n">시대 걷기</span><span class="d">노팅엄의 공방에서 펜트리치의 빗속까지, 일곱 해를 직접 걷습니다.</span></button>
+<button data-go="bAuto"><img src="/menu/auto.webp" alt=""><span class="n">기록 재생</span><span class="d">같은 길을 카메라가 대신 걷습니다.</span></button>
+<button data-go="bSmash"><img src="/menu/smash.webp" alt=""><span class="n">망치 들기</span><span class="d">아무도 없는 공방에서 편직기와 유리병을 천천히 부숩니다.</span></button>
+<button data-go="night"><img src="/menu/night.webp" alt=""><span class="n">가동되지 않는 밤</span><span class="d">순사와 공장주를 피해 기계 다섯 대를 부수는 잠입 게임입니다. 난이도는 쉬움부터 헬 모드까지 네 가지입니다.</span></button></main></div>
+<script type="module" src="/src/complete.js"></script></body></html>

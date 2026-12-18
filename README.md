@@ -34,6 +34,12 @@
 - `src/shaders/*.glsl`: PBR, 평면 반사, 볼류메트릭 안개, 불꽃, 비·눈, 보디캠 렌즈
 - 자산 다시 만들기(gcc 필요): `gcc -O3 -march=native -ffast-math -w tools/figures.c -o build/figures -lm && mkdir -p build/fig build/fig1 && build/figures build/fig 0.0092 0.0042 && build/figures build/fig1 0.02 0.0105 && npm run assets`
 
+## 완성본
+
+주소: https://9811ksy-stack.github.io/luddite-bodycam/complete.html
+
+시대 걷기, 기록 재생, 망치 들기, 잠입 게임을 한 화면에서 고르는 합본입니다. `complete.html`과 `src/complete.js`가 두 게임을 그대로 불러옵니다.
+
 ## 가동되지 않는 밤 (잠입 게임)
 
 주소: https://9811ksy-stack.github.io/luddite-bodycam/night.html
@@ -43,3 +49,4 @@
 - 페이지 `night.html`, 게임 `src/night.js`, 순사와 공장주 `src/guards.js`, 소리 `src/nightsnd.js`
 - 무대 다시 굽기: `node tools/night.mjs`
 - 자동 플레이 검사: `npx vite preview --port 4173` 실행 후 `python3 tools/nplay.py careless,still`
+- 난이도 네 가지(쉬움, 보통, 어려움, 헬 모드)는 `src/guards.js`의 `LEVEL`에서 조절합니다.

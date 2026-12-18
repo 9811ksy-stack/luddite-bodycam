@@ -1,7 +1,7 @@
 # Plays the night game without drawing: a careful player, a careless one and one who stands still.
 import sys,json,time
 from playwright.sync_api import sync_playwright
-AI=r'''(mode)=>{const g=window.__g,sm=()=>window.__sm,S=window.__S,D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);window.__reset();const L=g.log=[];let way=[],rt=0,tgt=null,hold=0,cool=0,wait=0,lastSt='',stuck=0,lp=[0,0],blows=0;g.stat={hits:0,maxT:0,hide:0};let hp=100;g.fl=null;g.bot=null;
+AI=r'''([mode,lev])=>{window.__level(lev);const g=window.__g,sm=()=>window.__sm,S=window.__S,D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);window.__reset();const L=g.log=[];let way=[],rt=0,tgt=null,hold=0,cool=0,wait=0,lastSt='',stuck=0,lp=[0,0],blows=0;g.stat={hits:0,maxT:0,hide:0};let hp=100;g.fl=null;g.bot=null;
  const goto=(p,run,dt)=>{rt-=dt;const P=g.pl.p;if(rt<0||!way.length){way=g.nav.path(P,p);rt=.4;}while(way.length&&D(P,way[0])<.22)way.shift();const w=way[0]||p,y=Math.atan2(-(w[0]-P[0]),-(w[1]-P[1]));let c=window.__yaw(),d=Math.atan2(Math.sin(y-c),Math.cos(y-c));window.__look(c+d,-.05);g.bot={f:Math.abs(d)<.9?1:0,r:0,run};};
  g.ai=dt=>{const c=g.gd.c,P=g.pl,st=c.st;if(st!=lastSt){L.push([+g.time.toFixed(1),st,+D(c.p,P.p).toFixed(1),g.done]);lastSt=st;}if(g.hp<hp){L.push([+g.time.toFixed(1),'HIT',g.hp]);hp=g.hp;g.stat.hits++;}
   if(mode=='still'){g.bot={f:0,r:0};cool-=dt;if(cool<0){cool=2;g.gd.hear(P.p,16,g.inside(P.p));}return;}
@@ -22,11 +22,11 @@ with sync_playwright() as p:
     e=g.evaluate('window.__err')
     if e:print(e);sys.exit(1)
     for mode in sys.argv[1].split(','):
-        g.evaluate(AI,mode);t=time.time()
+        mode,_,lev=mode.partition(':');g.evaluate(AI,[mode,lev or 'hell']);t=time.time()
         for i in range(60):
             g.evaluate('window.__sim(600)')
             r=g.evaluate('({over:__g.over,t:__g.time,done:__g.done,hp:__g.hp,c:__g.caught,st:__g.stat})')
             if r['over'] or time.time()-t>150:break
-        L=g.evaluate('__g.log');print('==',mode,{0:'unfinished',1:'WIN',2:'LOSE'}[r['over']],r,'real',round(time.time()-t),'s');print(' '.join('|'.join(map(str,x)) for x in L[:70]) if len(sys.argv)>2 else '')
+        L=g.evaluate('__g.log');print('==',lev,mode,{0:'unfinished',1:'WIN',2:'LOSE'}[r['over']],r,'real',round(time.time()-t),'s');print(' '.join('|'.join(map(str,x)) for x in L[:70]) if len(sys.argv)>2 else '')
     print(g.evaluate('[document.getElementById("et").textContent,document.getElementById("end").className,document.getElementById("r2").textContent]'))
     b.close()
