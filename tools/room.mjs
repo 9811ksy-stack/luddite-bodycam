@@ -1,23 +1,6 @@
 // The smashing room: everything that can break is modelled as separate parts.
-import{Mesh,L,rnd,add,sub,mul,mix,norm,len,dot,cross,mat,xf,W}from'./geo.mjs';import P,{BUILD,load}from'./props.mjs';
+import{Mesh,L,rnd,add,sub,mul,mix,norm,len,dot,cross,mat,xf,W}from'./geo.mjs';import P,{BUILD}from'./props.mjs';import{Frac,hammerHands}from'./breakables.mjs';
 import{S,chunk,glass,hit,put,FIRE,CAND,light,flame,smoke,floor,win,poster,lights,bakeWorld}from'./stage.mjs';
-const WOOD=new Set([L.beam,L.plank]),SOFT=new Set([L.cloth,L.knit]);
-// material code: 0 wood 1 iron 2 needle 3 glass 4 cloth
-class Frac extends Mesh{constructor(){super();this.pt=[];this.pm=[];this.in=0;}
- vert(...a){this.pt.push(this.pm.length-1);return super.vert(...a);}
- part(l,size,fn){if(this.in)return fn();this.pm.push(l==L.bglass?3:SOFT.has(l)?4:l==L.iron||l==L.metal?(size<.0012?2:1):0);this.in=1;fn();this.in=0;}
- obox(c,X,Y,Z,l,col,o={}){if(this.in)return super.obox(c,X,Y,Z,l,col,o);const E=[X,Y,Z],H=E.map(len),k=H.indexOf(Math.max(...H)),Lg=H[k]*2,vol=8*H[0]*H[1]*H[2]*(H[k]>.12?1.6:1);
-  if(!WOOD.has(l)||Lg<.34)return this.part(l,vol,()=>super.obox(c,X,Y,Z,l,col,o));const n=Math.min(6,Math.ceil(Lg/.27)),D=norm(E[k]),cut=[0];for(let i=1;i<n;i++)cut.push((i+rnd(-.28,.28))/n);cut.push(1);const uo=[rnd(),rnd()],sd=rnd(0,99);
-  for(let i=0;i<n;i++){const a=-H[k]+Lg*cut[i],b=-H[k]+Lg*cut[i+1],s=this.nv,e=E.slice();e[k]=mul(D,(b-a)/2);this.part(l,vol,()=>super.obox(add(c,mul(D,(a+b)/2)),...e,l,col,{...o,b:0,uo:[uo[0],uo[1]+a/2],t:.05}));
-   // splintered, interlocking ends
-   for(let q=s;q<this.nv;q++){const p=this.p.slice(q*3,q*3+3),r=sub(p,c),t=dot(r,D);for(const[cc,ok]of[[a,i>0],[b,i<n-1]])if(ok&&Math.abs(t-cc)<.016){const z=Math.sin(dot(r,[91,57,73])*2.3+sd+cc*40)*.5+Math.sin(dot(r,[211,167,139])+cc*9)*.5,w=z*Math.min(.055,Math.min(b-a,.2)*.3);for(let m=0;m<3;m++)this.p[q*3+m]+=D[m]*w;if(Math.abs(dot(this.n.slice(q*3,q*3+3),D))>.6)for(let m=0;m<3;m++)this.c[q*3+m]=Math.min(1.95,this.c[q*3+m]*1.9+.35);}}}}
- cyl(a,b,r0,r1,l,c,o={}){if(this.in)return super.cyl(a,b,r0,r1,l,c,o);const h=len(sub(b,a)),n=(WOOD.has(l)||SOFT.has(l))&&h>.45?Math.ceil(h/.3):1;for(let i=0;i<n;i++)this.part(l,r0*r0*h*3.1,()=>super.cyl(mix(a,b,i/n),mix(a,b,(i+1)/n),r0+(r1-r0)*i/n,r0+(r1-r0)*(i+1)/n,l,c,o));}
- lathe(ctr,pf,l,c,o={}){if(this.in||!(l==L.bglass||l==L.plank))return this.part(l,.01,()=>super.lathe(ctr,pf,l,c,o));const gl=l==L.bglass,s=gl?8:14,cells=[];const sub_=gl?3:1;
-  for(let i=0;i<s;i++)for(let j=0;j<(gl?pf.length-1:1);j++){const g=gl?i+','+(j>>1)+','+(rnd()<.5?0:j&1):i+'';(cells[g]??=[]).push([i,j]);}
-  for(const g in cells)this.part(l,.01,()=>{for(const[i,j0]of cells[g])for(let j=j0;j<(gl?j0+1:pf.length-1);j++)for(let u=0;u<sub_;u++){const A=q=>(i+q)/s*6.28318,V=(q,m)=>{const[r,y]=pf[m],P0=pf[Math.max(0,m-1)],N=pf[Math.min(pf.length-1,m+1)],t=[N[0]-P0[0],N[1]-P0[1]],nl=Math.hypot(...t)||1,ang=A(q);return this.vert(add(ctr,[Math.cos(ang)*r,y,Math.sin(ang)*r]),norm([Math.cos(ang)*t[1]/nl,-t[0]/nl,Math.sin(ang)*t[1]/nl]),q*.3+i*.1,y,c,l);};const a=V(u/sub_,j),b=V(u/sub_,j+1),d=V((u+1)/sub_,j+1),e=V((u+1)/sub_,j);this.tri(a,b,d);this.tri(a,d,e);}});}
- quad(o,e1,e2,l,c,p={}){if(this.in)return super.quad(o,e1,e2,l,c,p);const a=len(e1),b=len(e2);
-  if(l==L.bglass){const n=norm(cross(e1,e2)),P_=(u,v)=>add(o,add(mul(e1,u),mul(e2,v))),m=[rnd(.3,.7),rnd(.3,.7)],ed=[];for(let k=0;k<4;k++){const C=[[0,0],[1,0],[1,1],[0,1]],A=C[k],B=C[(k+1)%4];ed.push(A);const q=rnd(.3,.7);ed.push([A[0]+(B[0]-A[0])*q,A[1]+(B[1]-A[1])*q]);}for(let k=0;k<ed.length;k++)this.part(l,.01,()=>{const r=[m,ed[k],ed[(k+1)%ed.length]].map(([u,v])=>this.vert(P_(u,v),n,u,v,c,l));this.tri(...r);});return;}
-  if(e1[0]<0)return;const nu=Math.max(1,Math.round(a/.24)),nv=Math.max(1,Math.round(b/.24));for(let i=0;i<nu;i++)for(let j=0;j<nv;j++)this.part(l,.01,()=>super.quad(add(o,add(mul(e1,i/nu),mul(e2,j/nv))),mul(e1,1/nu),mul(e2,1/nv),l,c,{uo:[i*a/nu*4%1,j*b/nv*4%1]}));}}
 const OAK=[.95,.85,.75],mk=(n,f)=>{const m=new Frac();f(m);P[n]=m;console.log(n,'parts',m.pm.length,'verts',m.nv);};
 const brk=(n,x,z,ry,o)=>{put(n,x,z,ry,o).brk=1;};
 mk('b_wide',BUILD.wideframe);mk('b_frame',BUILD.frame);mk('b_net',BUILD.bobbinet);mk('b_barrel',BUILD.barrel);mk('b_crate',BUILD.crate);mk('b_winder',BUILD.winder);mk('b_stool',BUILD.stool);
@@ -43,9 +26,5 @@ lights.push({p:[0,2.12,-2.6],c:mul([1,.56,.22],15),k:3,fl:1});
 brk('b_wide',-.35,-2.9,Math.PI-.12);brk('b_net',.1,-6.9,0);brk('b_frame',-2.1,-1.2,2.3);brk('b_table',2.2,-1.3,1.5708);
 [['b_wine',-.75],['b_globe',-.52],['b_vial',-.36],['b_demi',-.14],['b_vial',.05],['b_wine',.2],['b_globe',.42],['b_vial',.58],['b_wine',.76]].forEach(([n,t],i)=>brk(n,2.15+(i%2)*.16-.05,-1.3+t,rnd(0,6),{y:.802}));
 brk('b_sash',2.25,-4.3,-1.1);brk('b_crate',-2.35,-7.6,.15);brk('b_crate',-2.3,-7.65,-.2,{y:.515,s:1});brk('b_barrel',-1.75,-6.2,0);brk('b_winder',-1.1,.1,1.9);brk('b_stool',1.0,-.3,0);brk('b_demi',1.0,-.3,0,{y:.462});
-/* ---------- both hands on the great hammer ---------- */
-{const s=load('fig','grip'),m=new Mesh();m.ao=[];m.tint=[];m.tor=[];const gl=[.065,1.003,.386],gr=[-.108,1.143,.502],D=norm(sub(gr,gl));const A=[{w:[.10,1.0,.34],e:[.30,.98,.08]},{w:[-.14,1.12,.46],e:[-.34,.98,.20]}];const sel=i=>{const p=s.p.slice(i*3,i*3+3);for(const a of A){const d=norm(sub(a.e,a.w)),r=sub(p,a.w),t=dot(r,d),q=len(sub(r,mul(d,t)));if(t<.2&&t>-.16&&q<.12)return a;}return null;};const mp={};
- for(let t=0;t<s.ix.length;t+=3){const q=s.ix.slice(t,t+3),a=q.map(sel);if(a.some(x=>!x)||a[0]!=a[1]||a[1]!=a[2])continue;for(const i of q){if(mp[i]===undefined){mp[i]=m.nv;let p=s.p.slice(i*3,i*3+3);const d=norm(sub(a[0].e,a[0].w)),tt=dot(sub(p,a[0].w),d);if(s.l[i]==13&&tt>-.006){s.l[i]=9;s.c[i*3]=.34;s.c[i*3+1]=.31;s.c[i*3+2]=.25;}if(tt>.1)p=add(p,mul(add(d,[0,-.25,0]),(tt-.1)*10));m.p.push(...p);m.n.push(...s.n.slice(i*3,i*3+3));m.uv.push(s.uv[i*2],s.uv[i*2+1]);m.c.push(...s.c.slice(i*3,i*3+3));m.l.push(s.l[i]);m.arm.push(0);m.ao.push(s.ao[i]);m.tint.push(0);m.tor.push(0);}m.ix.push(mp[i]);}}
- const k=m.nv;m.cyl(add(gl,mul(D,-.12)),add(gr,mul(D,.60)),.0165,.0175,L.beam,[1.7,1.45,1.1],{s:12,t:.1});const h=add(gr,mul(D,.58)),u=norm(cross(D,[0,1,0])),v=norm(cross(u,D));const F=norm(add(mul(v,.9),mul(u,.3)));m.obox(h,mul(F,.125),mul(norm(cross(D,F)),.052),mul(D,.052),L.iron,W,{b:.014,t:.05});for(const q of[-1,1])m.obox(add(h,mul(F,q*.122)),mul(F,.008),mul(norm(cross(D,F)),.048),mul(D,.048),L.metal,[.42,.42,.43],{b:.006});
- for(let i=k;i<m.nv;i++){m.ao.push(1);m.tint.push(0);m.tor.push(0);}m.grip=gr;m.shaft=D;m.pivot=[0,0];P.viewarm=m;}
+hammerHands();
 bakeWorld('room',{x0:-4,z0:-10,nx:128,nz:208,d:.0625},{arm:false});

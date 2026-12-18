@@ -3,7 +3,7 @@ import fs from 'node:fs';import zlib from 'node:zlib';import{execFileSync}from'n
 import{Mesh,L,rnd,add,sub,mul,mix,norm,mat,xf,W}from'./geo.mjs';import P,{figs}from'./props.mjs';
 export const QUICK=process.argv.includes('--quick');
 export const chunks=[];export let S;export const chunk=n=>{S=new Mesh();S.name=n;chunks.push(S);return S;};
-export const glass=new Mesh(),inst=[],lights=[],flames=[],smokes=[],col=[];
+export const extra={};export const glass=new Mesh(),inst=[],lights=[],flames=[],smokes=[],col=[];
 export const hit=(x0,x1,z0,z1)=>col.push([Math.min(x0,x1),Math.max(x0,x1),Math.min(z0,z1),Math.max(z0,z1)]);
 export const put=(m,x,z,ry=0,o={})=>{const M=mat(x,o.y||0,z,ry,o.s||1,o.rx||0,o.rz||0);const q={m,M,tint:o.tint||[1,1,1],anim:o.anim||0,ph:o.ph??rnd(0,6.28),sp:o.sp||1};inst.push(q);if(o.hit)hit(x-o.hit,x+o.hit,z-o.hit,z+o.hit);return q;};
 export const FIRE=[1,.46,.16],CAND=[1,.58,.25];
@@ -42,7 +42,7 @@ const names=Object.keys(P);const used=names.filter(n=>inst.some(q=>q.m==n)||n=='
 const ALB=[[.17,.155,.14],[.27,.12,.08],[.22,.19,.15],[.55,.51,.43],[.2,.135,.085],[.12,.08,.05],[.09,.09,.095],[.12,.09,.065],[.12,.08,.06],[.4,.4,.4],[.22,.2,.165],[.42,.42,.42],[.4,.4,.4],[1,1,1],[1,1,1],[.5,.5,.5],[0,0,0],[.2,.1,.04],[.5,.43,.3],[.03,.03,.035],[.1,.12,.1]];
 // --- scene for the path tracer
 const T=[],triM=(m,M,id)=>{for(let t=0;t<m.ix.length;t+=3){const q=m.ix.slice(t,t+3);if(m.l[q[0]]==L.glass)continue;const al=ALB[m.l[q[0]]];for(const i of q){const p=m.p.slice(i*3,i*3+3);T.push(...(M?xf(M,p):p));}for(let k=0;k<3;k++)T.push(Math.min(.85,al[k]*m.c[q[0]*3+k]));T.push(id);}};
-for(const c of chunks)triM(c,null,-1);inst.forEach((q,i)=>{if(q.m!='farmill'&&!q.brk)triM(P[q.m].lod||P[q.m],q.M,i)});
+for(const c of chunks)triM(c,null,-1);inst.forEach((q,i)=>{if(q.m!='farmill'&&!q.brk&&!q.dyn)triM(P[q.m].lod||P[q.m],q.M,i)});
 const V=chunks.concat([glass]).flatMap(c=>{const r=[];for(let i=0;i<c.nv;i++)r.push(...c.p.slice(i*3,i*3+3),...c.n.slice(i*3,i*3+3));return r;});
 const pr=inst.flatMap(q=>xf(q.M,figs.includes(q.m)?[0,1.15,.0]:[0,.9,0]));const aoM=used.filter(n=>!P[n].ao);
 const fb=a=>{const b=new Float32Array(a.length);for(let i=0;i<a.length;i++)b[i]=a[i];return Buffer.from(b.buffer)};const ib=a=>Buffer.from(new Int32Array(a).buffer);
@@ -60,7 +60,7 @@ const packM=(m,giB)=>{const PT=m.pt;const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];f
   for(let k=0;k<2;k++)b.writeInt16LE(Math.max(-32768,Math.min(32767,Math.round(m.uv[i*2+k]*1024))),o+12+k*2);for(let k=0;k<3;k++)b[o+16+k]=ub(Math.sqrt(m.c[i*3+k]/2));b[o+19]=m.l[i];b[o+20]=ub(m.ao?m.ao[i]:1);b[o+21]=ub(m.arm[i]);if(PT){b[o+22]=PT[i]&255;b[o+23]=PT[i]>>8;}else{b[o+22]=ub(m.tint?m.tint[i]:0);b[o+23]=ub(m.tor?m.tor[i]:0);}if(giB)giB.copy(b,o+24,i*12,i*12+12);}
  const big=m.nv>65535,ib_=big?new Uint32Array(m.ix):new Uint16Array(m.ix);return{v:pushS(b,m.nv,st,0),nv:m.nv,i:pushS(Buffer.from(ib_.buffer),m.ix.length,big?4:2,1),ni:m.ix.length,big:big?1:0,c,h,lo,hi,piv:m.pivot,...(PT?{pm:m.pm}:{})};};
 let vo=0;const J={chunks:[],mesh:{},inst:[],lights,flames,smokes,col,floor:FL,grip:P.viewarm.grip,shaft:P.viewarm.shaft};for(const c of chunks.concat([glass])){const r=packM(c,giV.subarray(vo*12,(vo+c.nv)*12));r.name=c.name||'glass';vo+=c.nv;J.chunks.push(r);}
-for(const n of used){J.mesh[n]=packM(P[n]);if(P[n].lod)J.mesh[n].lod=packM(P[n].lod);if(P[n].lod2)J.mesh[n].lod2=packM(P[n].lod2);}J.inst=inst.map(q=>({m:q.m,M:q.M.map(x=>+x.toFixed(4)),...(q.brk?{brk:1}:{}),t:q.tint,a:q.anim,ph:+q.ph.toFixed(2),sp:q.sp}));J.floorGI=pushS(giF,FL.nx*FL.nz,12,0);J.probes=push(giP);J.size=off;J.shuf=shuf;
+for(const n of used){J.mesh[n]=packM(P[n]);if(P[n].lod)J.mesh[n].lod=packM(P[n].lod);if(P[n].lod2)J.mesh[n].lod2=packM(P[n].lod2);}J.inst=inst.map(q=>({m:q.m,M:q.M.map(x=>+x.toFixed(4)),...(q.brk?{brk:1}:{}),t:q.tint,a:q.anim,ph:+q.ph.toFixed(2),sp:q.sp}));J.floorGI=pushS(giF,FL.nx*FL.nz,12,0);J.probes=push(giP);J.size=off;J.shuf=shuf;Object.assign(J,extra);
 fs.mkdirSync(`public/${OUT}`,{recursive:true});const raw=Buffer.concat(out);const gzb=zlib.gzipSync(raw,{level:9});J.parts=[];J.gz=0;for(const f of fs.readdirSync(`public/${OUT}`))if(/^geometry/.test(f))fs.unlinkSync(`public/${OUT}/${f}`);for(let k=0,i=0;i<gzb.length;k++){const l=[];for(let q=0;q<6&&i<gzb.length;q++,i+=393216)l.push(gzb.subarray(i,i+393216).toString('base64'));const t='[\n'+l.map(c=>JSON.stringify(c)).join(',\n')+'\n]';fs.writeFileSync(`public/${OUT}/geometry${k}.json`,t);J.parts.push(`geometry${k}.json`);J.gz+=t.length;}fs.writeFileSync(`public/${OUT}/world.json`,JSON.stringify(J,(k,v)=>typeof v=='number'?+v.toFixed(4):v)); console.log('raw MB',(raw.length/1e6).toFixed(1),'gz MB',(J.gz/1e6).toFixed(1));
 
 }

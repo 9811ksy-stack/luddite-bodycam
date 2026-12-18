@@ -23,9 +23,15 @@ void main(){vec3 p=aP.xyz*uB.w+uB.xyz,n=oct(aN);vC=aC.rgb*aC.rgb*2.;vL=int(aC.a*
 #else
  vec4 m0=texelFetch(tI,ivec2(0,i),0),m1=texelFetch(tI,ivec2(1,i),0),m2=texelFetch(tI,ivec2(2,i),0),q=texelFetch(tI,ivec2(3,i),0),r=texelFetch(tI,ivec2(4,i),0);
  vC*=mix(vec3(1),q.rgb,aA.z);int an=int(q.a+.5);float t=cam.w*r.y+r.x;
+ if(an==5){// walking: r.x stride phase, r.y stride width, r.w truncheon arm
+  if(aA.y>0.){float w=r.w*aA.y;p.yz=rot(p.yz-uPiv,w)+uPiv;n.yz=rot(n.yz,w);}
+  float sd=smoothstep(-.05,.05,p.x)*2.-1.,th=sin(r.x)*sd*r.y,kn=max(0.,cos(r.x)*sd)*r.y*1.35,k=smoothstep(.98,.72,p.y);
+  if(p.y<.98){float lo=smoothstep(.56,.42,p.y);vec2 q=p.yz-vec2(.50,.0);q=rot(q,kn*lo);n.yz=rot(n.yz,kn*lo);p.yz=mix(p.yz,q+vec2(.50,.0),lo);float w=-th*k;p.yz=rot(p.yz-vec2(.93,0.),w)+vec2(.93,0.);n.yz=rot(n.yz,w);}
+  float up=smoothstep(.75,1.1,p.y);p.x+=up*.018*sin(r.x)*min(1.,r.y*2.);float ln=.16*r.y*r.y;p.z+=max(0.,p.y-.9)*ln;p.y-=.93*(1.-cos(th*.0+r.y*abs(sin(r.x))*.85))*1.;
+ }
  float a=0.;if(an==2)a=.10*sin(t*3.1)+.05*sin(t*6.3+1.);else if(an==3){float c=fract(t*.32);a=c<.55?mix(1.75,-.18,smoothstep(0.,.55,c)):c<.68?mix(-.18,1.78,pow((c-.55)/.13,2.2)):1.78-.06*exp(-(c-.68)*14.)*cos((c-.68)*90.);}else if(an==4)a=t*2.2;else if(an==1)a=.03*sin(t*.9);
  if(aA.y>0.&&a!=0.){float w=a*aA.y;p.yz=rot(p.yz-uPiv,w)+uPiv;n.yz=rot(n.yz,w);}
- if(an>0&&an!=4){float s=aA.w;float b=an==3?(a-.8)*.16:0.;p.z+=s*(.016*sin(t*.55)+.5*b);p.x+=s*.02*sin(t*.37+1.3);p.y+=.004*sin(t*1.5)*s-abs(b)*.1*s;}
+ if(an>0&&an<4){float s=aA.w;float b=an==3?(a-.8)*.16:0.;p.z+=s*(.016*sin(t*.55)+.5*b);p.x+=s*.02*sin(t*.37+1.3);p.y+=.004*sin(t*1.5)*s-abs(b)*.1*s;}
  p=vec3(dot(m0,vec4(p,1)),dot(m1,vec4(p,1)),dot(m2,vec4(p,1)));n=normalize(vec3(dot(m0.xyz,n),dot(m1.xyz,n),dot(m2.xyz,n)));
  if(uHeld>0){p=(uView*vec4(p,1)).xyz;n=mat3(uView)*n;}
 #endif

@@ -1,0 +1,21 @@
+// Night sounds on top of the smashing foley: boots on setts, a watchman's rattle, the truncheon, the heart.
+import{Asmr}from'./asmr.js';
+const rnd=(a,b)=>a+Math.random()*(b-a);
+export class NightSnd extends Asmr{
+ constructor(){super();const A=this.a,sr=this.sr,b=this.b;for(const k of['boot','plank','thud','rattle','sting','near','heart','shout','swish','bell','breath'])b[k]=[];
+  const mk=(d,f)=>{const q=A.createBuffer(1,Math.ceil(d*sr),sr),x=q.getChannelData(0);f(x);let m=0;for(const v of x)m=Math.max(m,Math.abs(v));if(m)for(let i=0;i<x.length;i++)x[i]*=.8/m;for(let i=0;i<300;i++)x[x.length-1-i]*=i/300;return q;};
+  const mode=(x,f,a,d,t0=0)=>{const s=t0*sr|0,n=Math.min(x.length,s+d*7*sr|0);for(let i=s;i<n;i++){const t=(i-s)/sr;x[i]+=a*Math.sin(6.28318*f*t)*Math.exp(-t/d);}},noise=(x,t0,a,d,lp)=>{let l=0;const k=1-Math.exp(-6.28*lp/sr),s=t0*sr|0,n=Math.min(x.length,s+d*7*sr|0);for(let i=s;i<n;i++){l+=k*((Math.random()*2-1)-l);x[i]+=l*a*Math.exp(-(i-s)/(d*sr));}};
+  const J=[];for(let i=0;i<4;i++){J.push(()=>b.boot.push(mk(.28,x=>{mode(x,rnd(95,130),.8,.03);noise(x,0,1.6,.012,3800);noise(x,.055,.9,.02,2400);mode(x,rnd(1700,2400),.16,.012);})));J.push(()=>b.plank.push(mk(.34,x=>{mode(x,rnd(72,98),1,.06);mode(x,rnd(190,240),.5,.035);noise(x,0,.8,.012,1800);})));J.push(()=>b.heart.push(mk(.5,x=>{mode(x,48,1,.07);mode(x,62,.5,.04);mode(x,44,.7,.07,.19);})));}
+  for(let i=0;i<2;i++){J.push(()=>b.thud.push(mk(.5,x=>{mode(x,70,1,.08);mode(x,140,.6,.04);noise(x,0,2.2,.02,1400);mode(x,420,.3,.02);})));J.push(()=>b.swish.push(mk(.34,x=>{let l=0,h=0;for(let i=0;i<x.length;i++){const t=i/x.length;l+=(.05+.4*Math.sin(3.14*t))*((Math.random()*2-1)-l);h+=.03*(l-h);x[i]=(l-h)*Math.sin(3.14*t)**3;}})));
+   J.push(()=>b.breath.push(mk(1.5,x=>{let l=0,h=0;for(let i=0;i<x.length;i++){const t=i/x.length,e=t<.42?Math.sin(3.14*t/.42)*.6:Math.sin(3.14*(t-.46>0?(t-.46)/.54:0));l+=(t<.42?.32:.18)*((Math.random()*2-1)-l);h+=.06*(l-h);x[i]=(l-h)*e*e;}})));
+   J.push(()=>b.shout.push(mk(.62,x=>{// a man's "Oi!" : glottal pulses through moving formants
+     const f0=i?165:138;let ph=0;const F=[[480,320,90],[820,2100,120],[2450,2700,170]],y=F.map(()=>[0,0]);for(let n=0;n<x.length;n++){const t=n/x.length,g=f0*(1+.28*Math.sin(3.14*Math.min(1,t*1.5))-.2*t);ph+=g/sr;const s=((ph%1)<.12?1:-.12)+(Math.random()-.5)*.1;const e=Math.min(1,t*18)*Math.pow(1-t,.8);let o=0;F.forEach(([a,c,bw],k)=>{const m=Math.min(1,Math.max(0,(t-.3)/.35)),f=a+(c-a)*m,r=Math.exp(-3.14*bw/sr),w=6.28318*f/sr,v=s*(1-r)+2*r*Math.cos(w)*y[k][0]-r*r*y[k][1];y[k][1]=y[k][0];y[k][0]=v;o+=v*[1,.8,.35][k];});x[n]=o*e;}})));}
+  J.push(()=>b.rattle.push(mk(1.5,x=>{let t=0;while(t<1.4){const e=Math.min(1,t*6)*Math.min(1,(1.45-t)*5);noise(x,t,1.3*e,.0035,7000);mode(x,rnd(880,980),.55*e,.008,t);mode(x,rnd(2100,2500),.3*e,.005,t);t+=.031+.006*Math.sin(t*14);}})));
+  J.push(()=>b.sting.push(mk(1.7,x=>{mode(x,41,1.4,.32);mode(x,58,.9,.2);noise(x,0,1.2,.03,900);const p=[0,0,0,0,0];for(let n=0;n<x.length;n++){const t=n/sr,e=Math.min(1,t*40)*Math.exp(-t*2.4);let o=0;[233,247,349.5,370,494].forEach((f,k)=>{p[k]+=f*(1+.006*Math.sin(t*34+k))/sr;o+=(p[k]%1)*2-1;});x[n]+=o*.10*e;}})));
+  J.push(()=>b.near.push(mk(1.6,x=>{mode(x,55,1,.4);mode(x,58.3,.8,.4);mode(x,110,.25,.25,.02);})));
+  J.push(()=>b.bell.push(mk(3.4,x=>{[[196,1,1.0],[393,.6,.7],[470,.4,.6],[588,.35,.5],[790,.25,.35],[1180,.12,.2]].forEach(([f,a,d])=>mode(x,f,a,d));noise(x,0,.3,.004,6000);})));
+  J.push(()=>{const n=9*sr|0,q=A.createBuffer(2,n,sr);for(let c=0;c<2;c++){const x=q.getChannelData(c);let l=0,m=0;for(let i=0;i<n;i++){const t=i/sr,k=.012+.009*Math.sin(t*.698*2+c)+.004*Math.sin(t*.698*5);l+=k*((Math.random()*2-1)-l);m+=.0012*(l-m);x[i]=(l-m)*(1.1+.5*Math.sin(t*.698*3+c*2));}this.seam(x);}const s=A.createBufferSource(),g=A.createGain();s.buffer=q;s.loop=true;s.loopEnd=q.duration-4000/sr;g.gain.value=.42;s.connect(g).connect(this.o);s.start();});
+  const run=()=>{const t=performance.now();while(J.length&&performance.now()-t<7)J.shift()();if(J.length)setTimeout(run,9);else this.ready2=true;};setTimeout(run,30);}
+ loop(){/* the room's rain and hearth stay in the room */}
+ foot(x,inside,v,own){this.play(inside?'plank':'boot',x,v,own?.92:1.05);}
+}

@@ -21,7 +21,7 @@ static float rc(V p,V a,V b,float r,float s){V ba=sb(b,a),pa=sb(p,a);float h=cl(
 static float tor(V p,V c,float R,float r,float sx,float sz){p=sb(p,c);p.x/=sx;p.z/=sz;float q=hypotf(p.x,p.z)-R;return hypotf(q,p.y)-r;}
 enum{SKIN,HAIR,EYE,SHIRT,WAIST,COAT,BREECH,STOCK,SHOE,HAT,SCARF,TRIM,SHAWL,BRASS,LIP,NM};
 typedef struct{float d;int m;}R;
-typedef struct{const char*name;int seated,skirt,coat,hat,mask,belts,shawl,apron;V pel,ch,nk,hd,sh[2],el[2],wr[2],hip[2],kn[2],an[2];float yaw,pit,soot;float col[NM][3];V hdir[2];float lod;}F;
+typedef struct{const char*name;int seated,skirt,coat,hat,mask,belts,shawl,apron;V pel,ch,nk,hd,sh[2],el[2],wr[2],hip[2],kn[2],an[2];float yaw,pit,soot;float col[NM][3];V hdir[2];float lod,flare;}F;
 static F f;static int headOnly;
 static V rotH(V p){p=sb(p,f.hd);float c=cosf(-f.yaw),s=sinf(-f.yaw);p=v(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);c=cosf(-f.pit);s=sinf(-f.pit);return v(p.x,p.y*c-p.z*s,p.y*s+p.z*c);}
 static void U(R*r,float d,int m){if(d<r->d){r->d=d;r->m=m;}}
@@ -85,7 +85,7 @@ static R map(V p){R r={9,0};
   V c=lp(v(0,y0,0),v(f.pel.x,yw,f.pel.z),cl((p.y-y0)/(yw-y0),0,1));float d=(hypotf(p.x-c.x,(p.z-c.z)*1.12f)-rad)*.82f;d=smax(d,p.y-yw,.03);d=smax(d,y0+.012f*sinf(an*5)-p.y,.012);r.d=d<r.d+.03f&&r.m==COAT?smin(r.d,d,.04):r.d;U(&r,d,COAT);}
  if(f.skirt&&f.seated){float a=9;for(int s=0;s<2;s++){a=smin(a,rc(p,f.hip[s],f.kn[s],.15,.125),.1);a=smin(a,rc(p,f.kn[s],ad(f.an[s],v(0,.02,-.04)),.125,.19),.1);}a-=fold(v(p.x*1.6f,p.y*.5f,p.z*.7f),9,.022);a=smax(a,.03f-p.y,.01);U(&r,a,f.apron&&p.z>.16f&&fabsf(p.x)<.16f?SHIRT:COAT);}
  if(f.coat&&!f.skirt&&!f.seated){ // coat tails / greatcoat skirts
-  float yw=f.pel.y+.06f,y0=f.coat==3?.28f:f.coat==2?.72f:.50f;float t=cl((yw-p.y)/(yw-y0),0,1),an=atan2f(p.x-f.pel.x,p.z-f.pel.z);float rad=.158f+(f.coat==3?.12f:.05f)*t+sinf(an*9+no(v(an*2,p.y*4,2))*4)*.012f*t+tf;float d=(hypotf(p.x-f.pel.x,(p.z-f.pel.z)*1.2f)-rad)*.85f;d=smax(d,-(d+.03f),.01);d=smax(d,p.y-yw,.02);d=smax(d,y0-p.y,.01);
+  float yw=f.pel.y+.06f,y0=f.coat==3?.28f:f.coat==2?.72f:.50f;float t=cl((yw-p.y)/(yw-y0),0,1),an=atan2f(p.x-f.pel.x,p.z-f.pel.z);float rad=.158f+f.flare+(f.coat==3?.12f:.05f)*t+sinf(an*9+no(v(an*2,p.y*4,2))*4)*.012f*t+tf;float d=(hypotf(p.x-f.pel.x,(p.z-f.pel.z)*1.2f)-rad)*.85f;d=smax(d,-(d+.03f),.01);d=smax(d,p.y-yw,.02);d=smax(d,y0-p.y,.01);
   float cut=f.coat==3?(.02f+.05f*t-fabsf(p.x-f.pel.x)):(.04f+.26f*t-fabsf(p.x-f.pel.x));if(f.coat==2)d=smax(d,p.z-f.pel.z+.06f,.01);else if(p.z>f.pel.z-(f.coat==3?0:.10f*t))d=smax(d,cut,.01);U(&r,d,COAT);}
  if(f.belts){for(int s=-1;s<2;s+=2){float u=(p.x-f.ch.x)*s*.8f+(p.y-f.ch.y+.04f)*.6f;float b=smax(torso-.026f,fabsf(u)-.027f,.004);b=smax(b,-(p.y-f.pel.y-.02f),.01);b=smax(b,p.y-f.sh[0].y-.07f,.01);U(&r,b,SHIRT);}U(&r,smax(torso-.034f,fmaxf(fabsf(p.x-f.ch.x)-.026f,fabsf(p.y-f.ch.y+.04f)-.035f),.004),BRASS);for(int b=0;b<6;b++){float y=f.ch.y+.1f-b*.05f;if(fabsf(p.y-y)<.02f&&p.z>f.ch.z)U(&r,smax(smax(torso-.021f,fabsf(p.y-y)-.007f,.003),fabsf(p.x)-.075f,.003),SHIRT);}
   U(&r,ell(v(p.x-f.pel.x-.0f,p.y-.93f,p.z-f.pel.z+.17f),v(0,0,0),v(.1,.075,.05)),HAT);}
@@ -146,5 +146,7 @@ int main(int c,char**a){const char*d=a[1];float hb=atof(a[2]),hh=atof(a[3]);cons
  base("soldier");f.coat=2;f.hat=3;f.belts=1;f.el[0]=v(-.23,1.12,-.02);f.wr[0]=v(-.17,.93,.14);f.hdir[0]=v(0,1,0);f.el[1]=v(.22,1.12,-.02);f.wr[1]=v(.205,.87,.02);f.an[0]=v(-.06,.08,-.02);f.an[1]=v(.06,.08,-.02);f.kn[0]=v(-.075,.49,.01);f.kn[1]=v(.075,.49,.01);C(COAT,.42,.028,.022);C(TRIM,.38,.30,.06);C(BREECH,.2,.2,.205);C(SHIRT,.58,.56,.5);C(SCARF,.35,.02,.02);GO
  base("widow");f.skirt=1;f.hat=5;f.shawl=1;f.pit=.25;f.hd=v(0,1.55,.04);f.nk=v(0,1.41,.01);f.ch=v(0,1.2,0);for(int s=0;s<2;s++){float q=s?1:-1;f.sh[s]=v(q*.15,1.345,-.005);f.el[s]=v(q*.23,1.09,.05);f.wr[s]=v(q*.07,1.03,.21);f.hdir[s]=v(0,1,0);}C(COAT,.05,.045,.05);C(SHAWL,.09,.085,.09);C(HAT,.16,.13,.08);C(TRIM,.03,.03,.035);GO
  base("grip");f.coat=1;f.sh[0]=v(-.2,1.16,-.1);f.sh[1]=v(.2,1.16,-.1);f.el[1]=v(.30,.98,.08);f.wr[1]=v(.10,1.0,.34);f.el[0]=v(-.34,.98,.20);f.wr[0]=v(-.14,1.12,.46);f.hdir[0]=f.hdir[1]=v(-.173,.14,.116);C(COAT,.12,.09,.06);GO
+ base("constable");f.flare=.02f;f.coat=1;f.hat=2;f.el[1]=v(.315,1.14,-.02);f.wr[1]=v(.335,1.07,.21);f.hdir[1]=v(0,1,.35);f.el[0]=v(-.26,1.12,.0);f.wr[0]=v(-.25,1.13,.24);f.hdir[0]=v(1,0,0);f.an[0]=v(-.1,.08,-.01);f.an[1]=v(.1,.08,-.01);f.kn[0]=v(-.092,.49,.02);f.kn[1]=v(.092,.49,.02);C(COAT,.035,.045,.085);C(WAIST,.30,.05,.04);C(SCARF,.02,.02,.022);C(BREECH,.10,.10,.11);C(STOCK,.03,.028,.026);C(BRASS,.6,.42,.16);GO
+ base("owner");f.flare=.02f;f.coat=3;f.hat=2;f.el[1]=v(.28,1.12,-.02);f.wr[1]=v(.25,.92,.10);f.hdir[1]=v(0,0,1);f.el[0]=v(-.26,1.14,.02);f.wr[0]=v(-.25,1.18,.26);f.hdir[0]=v(1,0,0);C(COAT,.085,.048,.034);C(WAIST,.42,.34,.16);C(SCARF,.62,.60,.55);C(BREECH,.36,.31,.22);C(STOCK,.5,.48,.44);C(HAIR,.28,.27,.25);GO
  base("gent");f.coat=3;f.hat=2;f.el[1]=v(.29,1.13,.04);f.wr[1]=v(.28,.98,.24);f.hdir[1]=v(0,1,.1);C(COAT,.06,.055,.06);C(WAIST,.3,.25,.15);C(SCARF,.6,.58,.53);C(BREECH,.35,.3,.2);C(STOCK,.03,.028,.026);GO
  return 0;}

@@ -9,7 +9,13 @@ layout(location=0)out vec4 o;
 const float TS[20]=float[](2.,2.,2.,2.,2.,2.,2.,2.,1.,.25,2.,.25,.25,.25,.25,.25,1.,1.,1.,1.);
 const float RG[20]=float[](.74,.88,.88,.92,.68,.74,.62,.9,.52,.95,.82,.95,.72,.5,.06,.30,.04,.12,.9,.07);
 float shSun(vec3 p,vec3 n){if(lum(sunCol.rgb)<1e-4)return 0.;vec4 s=sunVP*vec4(p+n*.045,1);vec3 c=s.xyz*.5+.5;if(any(lessThan(c,vec3(0)))||any(greaterThan(c,vec3(1))))return 1.;float a=ign(gl_FragCoord.xy)*6.283,v=0.;for(int i=0;i<NS;i++){float r=sqrt((float(i)+.5)/float(NS))*1.8/2048.,t=float(i)*2.4+a;v+=texture(tSun,vec3(c.xy+r*vec2(cos(t),sin(t)),c.z-.0007));}return v/float(NS);}
-float shLan(vec3 p,vec3 n){if(lan.w<=0.)return 0.;vec4 s=lanVP*vec4(p+n*.02,1);if(s.w<=0.)return .12;vec3 c=s.xyz/s.w;float e=smoothstep(1.,.45,length(c.xy));c=c*.5+.5;if(e<=0.)return .12;float a=ign(gl_FragCoord.yx)*6.283,v=0.;for(int i=0;i<NS-2+NS/8*0;i++){float r=sqrt((float(i)+.5)/float(NS-2))*3.2/1024.,t=float(i)*2.4+a;v+=texture(tLan,vec3(c.xy+r*vec2(cos(t),sin(t)),c.z-.0006));}return max(.12,v/float(NS-2)*e);}
+
+#ifdef NIGHT
+#define LEAK .0
+#else
+#define LEAK .12
+#endif
+float shLan(vec3 p,vec3 n){if(lan.w<=0.)return 0.;vec4 s=lanVP*vec4(p+n*.02,1);if(s.w<=0.)return LEAK;vec3 c=s.xyz/s.w;float e=smoothstep(1.,.45,length(c.xy));c=c*.5+.5;if(e<=0.)return LEAK;float a=ign(gl_FragCoord.yx)*6.283,v=0.;for(int i=0;i<NS-2+NS/8*0;i++){float r=sqrt((float(i)+.5)/float(NS-2))*3.2/1024.,t=float(i)*2.4+a;v+=texture(tLan,vec3(c.xy+r*vec2(cos(t),sin(t)),c.z-.0006));}return max(LEAK,v/float(NS-2)*e);}
 float ggx(vec3 n,vec3 v,vec3 l,float r){vec3 h=normalize(v+l);float a=r*r,a2=a*a,nh=max(dot(n,h),0.),nl=max(dot(n,l),0.),nv=max(dot(n,v),.02);float d=nh*nh*(a2-1.)+1.;float k=a*.5;return a2/(PI*d*d)*.25/((nl*(1.-k)+k)*(nv*(1.-k)+k))*nl;}
 vec3 fre(vec3 f0,float c){return f0+(1.-f0)*pow(1.-clamp(c,0.,1.),5.);}
 void main(){if(sunDir.w>.5&&vP.y<-.01&&vP.z>-207.)discard;
@@ -30,8 +36,17 @@ void main(){if(sunDir.w>.5&&vP.y<-.01&&vP.z>-207.)discard;
 #endif
  float outd=1.;if(vP.z>-15.3||(vP.z<-88.&&vP.z>-104.)||(vP.z<-138.5&&vP.z>-168.4))outd=0.;
  if(vP.z>-15.3&&abs(vP.x)>3.45)outd=1.;
+#ifdef NIGHT
+ float inH=ins(vP+Ng*.06);outd=1.-inH;
+#endif
  float snowZ=smoothstep(-103.5,-105.,vP.z)*smoothstep(-139.,-137.5,vP.z);
- float wet=outd*(1.-snowZ)*(vP.z>-57.?1.:vP.z>-104.?.72:.9);if(vP.z>-15.3)wet*=.6;
+ float wet=outd*(1.-snowZ)*(vP.z>-57.?1.:vP.z>-104.?.72:.9);
+#ifdef NIGHT
+ wet=outd*.5;
+#else
+ if(vP.z>-15.3)wet*=.6;
+#endif
+
  // parallax occlusion for setts, flags and mud close to the lens
  if(tex&&sunDir.w<.5&&dist<(NS>4?9.:6.)&&uHeld==0&&(L==0||L==7||L==10||(NS>4&&(L==1||L==2)))){float dp=(L==0?.042:L==7?.05:L==2?.03:.013)/ts*smoothstep(NS>4?9.:6.,NS>4?5.:3.5,dist);vec3 vt=vec3(dot(V,T),dot(V,B),dot(V,Ng));vt.xy/=max(length(T),1e-4);
 #ifdef LOW
@@ -70,13 +85,23 @@ void main(){if(sunDir.w>.5&&vP.y<-.01&&vP.z>-207.)discard;
  #define PB(g) (texelFetch(tI,ivec2(5+g*6+s.x,vI),0).rgb*nn.x+texelFetch(tI,ivec2(5+g*6+s.y,vI),0).rgb*nn.y+texelFetch(tI,ivec2(5+g*6+s.z,vI),0).rgb*nn.z)
  e0=PB(0);e1=PB(1);e2=PB(2);vec4 iq=texelFetch(tI,ivec2(4,vI),0);fv=iq.z;float ao=vAO*cav;float gr=mix(1.,smoothstep(-.1,.7,vP.y),.35);ao*=gr;
 #else
- e0=vG0;e1=vG1;e2=vG2;float ao=cav;if(ground&&abs(vP.x)<11.9){vec2 q=(vP.xz-uFl.xy)/uFl.zw;e0=texture(tF,vec3(q,0)).rgb;e1=texture(tF,vec3(q,1)).rgb;e2=texture(tF,vec3(q,2)).rgb;}
+ e0=vG0;e1=vG1;e2=vG2;float ao=cav;
+#ifdef NIGHT
+ if(ground&&abs(vP.x)<13.4)
+#else
+ if(ground&&abs(vP.x)<11.9)
+#endif
+ {vec2 q=(vP.xz-uFl.xy)/uFl.zw;e0=texture(tF,vec3(q,0)).rgb;e1=texture(tF,vec3(q,1)).rgb;e2=texture(tF,vec3(q,2)).rgb;}
  float hm=(.62+.38*N.y)/(.62+.38*Ng.y);e0*=clamp(hm,.3,1.6);
 #endif
  vec3 amb=e0*skyHor.rgb*0.+e0*mix(skyHor.rgb,skyZen.rgb,.45)*sunCol.a+e1*sunCol.rgb;
  // ---- analytic flames: shape the baked light with the normal map and add highlights
  vec3 dif=vec3(0),spc=vec3(0);float wn=0.,wg=0.,ws=0.;vec3 F=fre(f0,nv);
- for(int i=0;i<(sunDir.w>.5?min(3,NL):NL);i++){vec3 l=LP[i].xyz-vP;if(LC[i].w<-.5)break;float d2=dot(l,l);if(LC[i].w<-.5||d2>1600.)continue;l*=inversesqrt(d2);float at=1./(d2+.06);vec3 c=LC[i].rgb*at;float w=c.r;float gl=max(dot(Ng,l),0.),ng=max(dot(N,l),0.);wn+=w*ng;wg+=w*gl;ws+=w;
+ for(int i=0;i<(sunDir.w>.5?min(3,NL):NL);i++){vec3 l=LP[i].xyz-vP;if(LC[i].w<-.5)break;float d2=dot(l,l);if(LC[i].w<-.5||d2>1600.)continue;
+#ifdef NIGHT
+  if(ins(LP[i].xyz)!=inH)continue;
+#endif
+ l*=inversesqrt(d2);float at=1./(d2+.06);vec3 c=LC[i].rgb*at;float w=c.r;float gl=max(dot(Ng,l),0.),ng=max(dot(N,l),0.);wn+=w*ng;wg+=w*gl;ws+=w;
 #ifdef INST
   float wr=L==13?.35:.12;dif+=c/PI*max((dot(N,l)+wr)/(1.+wr),0.)*fv;
 #else
